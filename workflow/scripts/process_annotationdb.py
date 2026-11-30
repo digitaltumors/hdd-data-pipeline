@@ -726,11 +726,7 @@ def write_bioassay_matrix(
 			assay_id = assay.get('aid')
 			if assay_id not in aid_to_idx:
 				continue
-			outcome = (
-				'Active'
-				if assay.get('activity_outcome_method') == ACTIVE_OUTCOME_METHOD
-				else 'Inactive'
-			)
+			outcome = assay.get('activity_outcome') # activity_outcome can be "Active", "Inactive", or "Inconclusive". Both "Active" AND "Inconclusive" should have activity_value not null"
 			outcomes[aid_to_idx[assay_id]] = outcome
 		matrix[hdd_id] = outcomes
 
