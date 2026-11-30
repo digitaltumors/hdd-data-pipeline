@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <link rel="shortcut icon" href="../img/favicon.ico" />
-    <title>Development notes - Harmonized Drug Dataset v3.1</title>
+    <title>Development notes - Harmonized Drug Dataset v3.2</title>
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/theme_extra.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
@@ -30,7 +30,7 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
     <div class="wy-side-scroll">
       <div class="wy-side-nav-search">
-          <a href=".." class="icon icon-home"> Harmonized Drug Dataset v3.1
+          <a href=".." class="icon icon-home"> Harmonized Drug Dataset v3.2
         </a><div role="search">
   <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
       <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
@@ -80,7 +80,7 @@
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
       <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="..">Harmonized Drug Dataset v3.1</a>
+          <a href="..">Harmonized Drug Dataset v3.2</a>
         
       </nav>
       <div class="wy-nav-content">
@@ -99,7 +99,7 @@
                 <h1 id="developer-notes">Developer Notes</h1>
 <h2 id="scope-decisions">Scope Decisions</h2>
 <ul>
-<li>HDD v3.1 is a compound-level <code>MultiAssayExperiment</code> assembled from AnnotationDB plus curated sub-dataset inputs.</li>
+<li>HDD is a compound-level <code>MultiAssayExperiment</code> assembled from AnnotationDB plus curated sub-dataset inputs.</li>
 <li>JUMP-CP, OASIS, GEOM, and LINCS membership is sourced from locked curated MAE RDS files configured under <code>sub_dataset</code>.</li>
 <li>CTRPv2 and NCI60 membership is sourced from downloaded PharmacoSet RDS files configured under <code>sub_dataset</code>.</li>
 <li>The pipeline reads <code>metadata(mae)$Drug.Metadata</code> from each sub-dataset MAE and the treatment metadata from each PharmacoSet to populate <code>In.JUMP.CP</code>, <code>In.OASIS</code>, <code>In.GEOM</code>, <code>In.LINCS</code>, <code>In.CTRP</code>, <code>In.NCI60</code>, and their source key columns.</li>
@@ -119,7 +119,7 @@
 <h2 id="metadata-decisions">Metadata Decisions</h2>
 <ul>
 <li>The compound universe is sourced from AnnotationDB (<code>/compound/all</code>) plus curated sub-dataset MAE drug metadata, then enriched with detailed AnnotationDB records from <code>/compound/many</code> where available.</li>
-<li>DeepChem BBBP data is used during metadata processing to align source structures. Tox21 and SIDER are matched locally by exact SMILES, then full RDKit InChIKey, against the assembled HDD compound universe; the retired external SMILES-to-CID download is not used.</li>
+<li>DeepChem BBBP is joined during metadata processing by exact SMILES to fill <code>BBB.Permeable</code>. NCATS Tox21 uses a unique full InChIKey match against the assembled HDD compound universe. Neither needs an external SMILES-to-CID mapping.</li>
 <li>ChEMBL drug indications from AnnotationDB are retained as a one-to-many table in <code>metadata(mae)$Drug.Indications</code> rather than flattened into <code>colData</code>.</li>
 <li>AnnotationDB toxicity metadata is flattened into <code>colData</code> as LTKB label-set fields, LiverTox fields, DIRIL fields, and DICT fields when returned by the API. The older collapsed DILI/hepatotoxicity columns are not emitted.</li>
 <li>AnnotationDB <code>atc_code</code> is flattened into <code>colData</code> as <code>ATC.Code</code>. The field is included when <code>ANNOTATIONDB_API_KEY</code> is set in <code>.env</code>; otherwise the pipeline continues and <code>ATC.Code</code> remains missing.</li>
@@ -131,17 +131,21 @@
 </ul>
 <h2 id="assay-decisions">Assay Decisions</h2>
 <ul>
-<li>DeepChem Tox21 and SIDER are converted into <code>HDD.Compound.ID</code>-by-assay matrices for consistent MAE ingestion. ClinTox and ToxCast are deprecated in v3 and excluded from downloads, processing, the final object, exports, and QC.</li>
+<li>The workflow no longer uses the DeepChem SIDER and Tox21 inputs. It omits the SIDER experiment and re-curates Tox21 from the original NCATS 2014 Challenge training archive. DeepChem BBBP remains a compound metadata input. ClinTox and ToxCast remain deprecated.</li>
+<li>Tox21 decisions are per HDD compound and assay. Only explicit <code>0</code> (inactive) and <code>1</code> (active) are votes. If the non-missing calls agree, keep that label; if both occur, set that cell to <code>NA</code>. No call also yields <code>NA</code>. A conflict does not remove the compound or its other assay labels.</li>
+<li>Do not pick a first row, let any positive win, or majority-vote: sample order is arbitrary and the binary calls do not say which sample is more reliable.</li>
+<li>Require a unique full InChIKey match to HDD. Leave unmatched and ambiguous samples unassigned and report them. Historical <code>DSSTox_CID</code> is provenance, not an HDD join key.</li>
+<li>Preserve the <code>Tox21</code> experiment and <code>Tox21.tsv</code> assay-by-compound interface.</li>
 <li>Morgan count fingerprints use the HDD <code>SMILES</code> column as input to RDKit.</li>
 <li>Morgan count fingerprints are generated only for compounds with parseable <code>SMILES</code> and stored in the MAE as sparse assays.</li>
 <li>Compounds with no assay columns and no parseable <code>SMILES</code> remain in MAE <code>colData</code> for metadata completeness, even though they are absent from <code>sampleMap</code> until represented in an assay.</li>
 </ul>
 <h2 id="output-decisions">Output Decisions</h2>
 <ul>
-<li>The primary pipeline output is <code>data/results/HDD_v3.1.RDS</code>.</li>
-<li>MAE-derived flat exports are written under <code>data/results/HDD_v3.1_tables/</code>.</li>
+<li>The primary pipeline output is <code>data/results/&lt;dataset_id&gt;.RDS</code>, where <code>&lt;dataset_id&gt;</code> is <code>dataset.id</code> in <code>config/pipeline.yaml</code>.</li>
+<li>MAE-derived flat exports are written under <code>data/results/&lt;dataset_id&gt;_tables/</code>.</li>
 <li>Dense tables are TSV; sparse Morgan fingerprint assays use Matrix Market files with explicit feature and compound mappings.</li>
-<li><code>data/results/HDD_v3.1_tables.tar.gz</code> is the shareable max-compression archive.</li>
+<li><code>data/results/&lt;dataset_id&gt;_tables.tar.gz</code> is the shareable gzip-compressed archive.</li>
 </ul>
 <h2 id="dailymed-mapping">DailyMed mapping</h2>
 <p>DailyMed travels through the existing AnnotationDB JSONL, compound processor

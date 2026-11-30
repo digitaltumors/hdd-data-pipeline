@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <link rel="shortcut icon" href="../img/favicon.ico" />
-    <title>Data sources - Harmonized Drug Dataset v3.1</title>
+    <title>Data sources - Harmonized Drug Dataset v3.2</title>
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/theme_extra.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
@@ -30,7 +30,7 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
     <div class="wy-side-scroll">
       <div class="wy-side-nav-search">
-          <a href=".." class="icon icon-home"> Harmonized Drug Dataset v3.1
+          <a href=".." class="icon icon-home"> Harmonized Drug Dataset v3.2
         </a><div role="search">
   <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
       <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
@@ -51,6 +51,8 @@
     <li class="toctree-l2"><a class="reference internal" href="#generated-datasets">Generated datasets</a>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#dailymed-label-annotations">DailyMed label annotations</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#ncats-tox21">NCATS Tox21</a>
     </li>
     </ul>
                 </li>
@@ -74,7 +76,7 @@
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
       <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="..">Harmonized Drug Dataset v3.1</a>
+          <a href="..">Harmonized Drug Dataset v3.2</a>
         
       </nav>
       <div class="wy-nav-content">
@@ -90,8 +92,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div class="section" itemprop="articleBody">
               
-                <h1 id="data-sources-hdd_v31">Data Sources (HDD_v3.1)</h1>
-<p>This document lists the external inputs and generated datasets used to build the Harmonized Drug Dataset Version 3.1 (HDD_v3.1). Versions and URLs are defined in <code>config/pipeline.yaml</code>.</p>
+                <h1 id="data-sources-hdd_v32">Data Sources (HDD_v3.2)</h1>
+<p>This document lists the external inputs and generated datasets used to build the Harmonized Drug Dataset Version 3.2 (HDD_v3.2). Versions and URLs are defined in <code>config/pipeline.yaml</code>.</p>
 <h2 id="external-data-sources">External data sources</h2>
 <table>
 <thead>
@@ -157,25 +159,17 @@
 <td>DeepChem BBBP</td>
 <td>N/A</td>
 <td>https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/BBBP.csv</td>
-<td>Direct download (Snakemake <code>download_DeepChem</code>)</td>
+<td>Direct download (Snakemake <code>download_DeepChem_dataset</code>)</td>
 <td>CSV</td>
-<td>Used to align compounds for annotation processing.</td>
+<td>Exact SMILES matches populate <code>colData$BBB.Permeable</code>; no separate assay.</td>
 </tr>
 <tr>
-<td>DeepChem Tox21</td>
-<td>N/A</td>
-<td>https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/tox21.csv.gz</td>
-<td>Direct download (Snakemake <code>download_DeepChem</code>)</td>
-<td>CSV (gzip)</td>
-<td>Converted into experiment matrices.</td>
-</tr>
-<tr>
-<td>DeepChem SIDER</td>
-<td>N/A</td>
-<td>https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/sider.csv.gz</td>
-<td>Direct download (Snakemake <code>download_DeepChem</code>)</td>
-<td>CSV (gzip)</td>
-<td>Converted into experiment matrices.</td>
+<td>NCATS Tox21</td>
+<td>2014 Challenge training</td>
+<td><a href="https://tripod.nih.gov/tox21/challenge/data.jsp">NCATS Challenge data</a></td>
+<td>Direct download, SHA-256 pinned</td>
+<td>SDF (ZIP)</td>
+<td>Source sample IDs, structures, and explicit 0/1 calls for 12 assays.</td>
 </tr>
 <tr>
 <td>AnnotationDB compound list</td>
@@ -238,10 +232,10 @@
 <td>AnnotationDB JSONL</td>
 </tr>
 <tr>
-<td>DeepChem experiment matrices</td>
-<td><code>data/procdata/experiments/{tox21,sider}.tsv</code></td>
-<td><code>workflow/scripts/make_deepchem_experiments.py</code></td>
-<td>colData, DeepChem CSVs</td>
+<td>NCATS Tox21 matrix</td>
+<td><code>data/procdata/experiments/tox21.tsv</code></td>
+<td><code>workflow/scripts/make_ncats_tox21.py</code></td>
+<td>colData, NCATS training archive</td>
 </tr>
 <tr>
 <td>Morgan fingerprints</td>
@@ -256,16 +250,16 @@
 <td>AnnotationDB ChEMBL drug indications</td>
 </tr>
 <tr>
-<td>HDD_v3.1 MAE</td>
-<td><code>data/results/HDD_v3.1.RDS</code></td>
+<td>HDD_v3.2 MAE</td>
+<td><code>data/results/HDD_v3.2.RDS</code></td>
 <td><code>workflow/scripts/construct_MAE.R</code></td>
 <td>colData + experiment matrices + long-form indication metadata</td>
 </tr>
 <tr>
-<td>HDD_v3.1 table exports</td>
-<td><code>data/results/HDD_v3.1_tables/</code></td>
+<td>HDD_v3.2 table exports</td>
+<td><code>data/results/HDD_v3.2_tables/</code></td>
 <td><code>workflow/scripts/export_mae_tables.R</code></td>
-<td>HDD_v3.1 MAE; dense data as TSV and sparse fingerprints as Matrix Market files</td>
+<td>HDD_v3.2 MAE; dense data as TSV and sparse fingerprints as Matrix Market files</td>
 </tr>
 </tbody>
 </table>
@@ -282,6 +276,12 @@ documents; retrieval timestamps identify the API snapshot.</p>
 Some labels are shared across CIDs or are historical. Missing sections and
 empty text are distinct, and neither establishes that a warning is absent.
 Source text is preserved without decoding, summarization or inferred repairs.</p>
+<h2 id="ncats-tox21">NCATS Tox21</h2>
+<p>Use the 2014 Challenge training ZIP (<code>tox21_10k_data_all.sdf</code>), not the separate
+leaderboard or final evaluation data. Match by unique full InChIKey, not by
+historical <code>DSSTox_CID</code>. The 12 assay rows keep their existing export names.
+Conflicting active/inactive calls are exported as <code>NA</code> for that compound and
+assay only. See <a href="../devnotes/#assay-decisions">Assay Decisions</a>.</p>
               
             </div>
           </div><footer>
