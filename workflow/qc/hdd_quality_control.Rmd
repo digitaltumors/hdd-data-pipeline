@@ -724,7 +724,7 @@ summary(missing_outcome_rate)
 bio_counts <- tibble::tibble(
   status = factor(
     names(category_counts),
-    levels = c("Active", "Inactive", "Missing outcome")
+    levels = c("Active", "Inconclusive", "Inactive", "Missing outcome")
   ),
   count = as.numeric(category_counts)
 )
@@ -732,7 +732,7 @@ bio_counts <- tibble::tibble(
 bio_by_assay <- t(apply(assay_mat_chr, 1, function(values) {
   table(factor(
     ifelse(is.na(values), "Missing outcome", as.character(values)),
-    levels = c("Active", "Inactive", "Missing outcome")
+    levels = c("Active", "Inconclusive", "Inactive", "Missing outcome")
   ))
 })) |>
   as.data.frame() |>
@@ -741,7 +741,7 @@ bio_by_assay <- t(apply(assay_mat_chr, 1, function(values) {
 
 bio_by_assay$status <- factor(
   bio_by_assay$status,
-  levels = c("Active", "Inactive", "Missing outcome")
+  levels = c("Active", "Inconclusive", "Inactive", "Missing outcome")
 )
 
 ggplot(bio_counts, aes(x = status, y = count)) +

@@ -502,12 +502,17 @@ def slim_detail_record(detail: dict) -> dict:
 		'bioassays': [
 			{
 				'aid': assay.get('aid'),
-				'assay_name': assay.get('assay_name'),
-				'source_name': assay.get('source_name'),
-				'source_id': assay.get('source_id'),
-				'activity_outcome_method': assay.get('activity_outcome_method'),
-				'target_name': assay.get('target_name'),
-				'target_protein_accession': assay.get('target_protein_accession'),
+				'assay_name': assay.get('assay_name'), # assay metadata (not related to drug interaction)
+				'source_name': assay.get('source_name'), # assay metadata (not related to drug interaction)
+				'source_id': assay.get('source_id'), # assay metadata (not related to drug interaction)
+				'activity_outcome_method': assay.get('activity_outcome_method'), # assay metadata (not related to drug interaction)
+				'target_name': assay.get('target_name'), # assay metadata (not related to drug interaction)
+				'target_protein_accession': assay.get('target_protein_accession'), # assay metadata (not related to drug interaction)
+				'activity_outcome': assay.get('activity_outcome'), # drug - assay interaction specific
+				'activity_value': assay.get('activity_value'), # drug - assay interaction specific
+				'activity_name': assay.get('activity_name'), # drug -  assay interaction specific
+				'target_accession': assay.get('target_accession'), # drug - assay interaction specific
+				'target_geneid': assay.get('target_geneid') # drug - assay interaction specific
 			}
 			for assay in bioassays
 			if isinstance(assay, dict) and assay.get('aid') is not None
