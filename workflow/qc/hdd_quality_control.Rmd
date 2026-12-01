@@ -687,19 +687,23 @@ Below, each experiment in the HDD MAE is reviewed.
 A compound-by-assay matrix of PubChem bioassay outcomes. Rows are AIDs
 (assay identifiers) and columns are `HDD.Compound.ID` values. Entries are categorical outcomes,
 with missing values representing assay–compound pairs with no outcome in
-the exported matrix. Missing does not mean inactive.
+the exported matrix. Missing does not mean inactive. The preview below shows the
+most-populated assays and compounds.
 
 ```{r bioassays-preview}
 se <- experiments(hdd_mae)[["Bioassays"]]
 assay_mat <- assay(se)
+assay_mat_chr <- as.matrix(assay_mat)
 
-c(rows = nrow(assay_mat), cols = ncol(assay_mat))
-assay_mat[1:min(5, nrow(assay_mat)), 1:min(6, ncol(assay_mat))]
+c(rows = nrow(assay_mat_chr), cols = ncol(assay_mat_chr))
+
+preview_rows <- head(order(rowSums(!is.na(assay_mat_chr)), decreasing = TRUE), 5)
+preview_cols <- head(order(colSums(!is.na(assay_mat_chr[preview_rows, , drop = FALSE])), decreasing = TRUE), 6)
+assay_mat[preview_rows, preview_cols, drop = FALSE]
 ```
 
 ```{r bioassays-qc}
 # Category counts
-assay_mat_chr <- as.matrix(assay_mat)
 assay_values <- ifelse(
   is.na(assay_mat_chr),
   "Missing outcome",
